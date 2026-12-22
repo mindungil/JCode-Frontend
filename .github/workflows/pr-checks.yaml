@@ -20,7 +20,6 @@ jobs:
       - run: npm test -- --watchAll=false
         env:
           CI: "true"
-      - run: npm audit --audit-level=critical
       - run: npm run build
         env:
           CI: "false"
@@ -35,7 +34,9 @@ jobs:
       - name: Reject build-time environment injection
         run: |
           if grep -InE 'ARG REACT_APP_|ENV REACT_APP_' Dockerfile \
-            || grep -InE 'VERSION=latest|:[[:space:]]*latest' .github/workflows/jcode-front*.yaml; then
+            || grep -InE 'VERSION=latest|:[[:space:]]*latest' .github/workflows/publish.yaml; then
             echo "Build-time environment injection or mutable image tag found"
             exit 1
           fi
+      # Last, so a newly published advisory does not hide the build and container checks above.
+      - run: npm audit --audit-level=critical
