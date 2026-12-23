@@ -1,6 +1,6 @@
 # 배포 가이드
 
-Frontend 이미지는 환경별 주소를 포함하지 않고 한 번만 빌드합니다. 검증한 이미지 digest를 dev에서 production으로 그대로 승격하고, 주소와 Keycloak 설정은 컨테이너 시작 시 주입합니다.
+Frontend 이미지는 환경별 주소를 포함하지 않고 한 번만 빌드합니다. 주소와 Keycloak 설정은 컨테이너 시작 시 주입합니다.
 
 ## 로컬 개발
 
@@ -29,52 +29,9 @@ docker run --rm -p 8080:80 \
 
 `JCODE_API_URL`은 필수입니다. 나머지는 인증 구성이 필요할 때 설정합니다. 시작 스크립트가 `/runtime-config.js`를 생성하므로 같은 이미지 digest를 서로 다른 환경 설정으로 실행할 수 있습니다.
 
-## Kubernetes 예시
+## 운영 배포
 
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: jcode-frontend
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: jcode-frontend
-  template:
-    metadata:
-      labels:
-        app: jcode-frontend
-    spec:
-      containers:
-        - name: frontend
-          image: registry.example/jcode/frontend@sha256:REPLACE_WITH_VERIFIED_DIGEST
-          ports:
-            - containerPort: 80
-          env:
-            - name: JCODE_API_URL
-              value: https://api.example
-            - name: JCODE_KEYCLOAK_URL
-              value: https://auth.example
-            - name: JCODE_REALM
-              value: jcode
-            - name: JCODE_CLIENT_ID
-              value: jcode-frontend
-            - name: JCODE_REDIRECT_URI
-              value: https://jcode.example/callback
-            - name: JCODE_SCOPE
-              value: openid profile email
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 80
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 80
-```
-
-환경을 바꿀 때 이미지를 다시 빌드하지 않습니다. dev에서 확인한 digest를 production manifest에 넣고 `JCODE_*` 값만 production 설정으로 교체합니다.
+운영 매니페스트는 jcode-infra 저장소의 `gitops/jcode/frontend.yaml`에 있고 Argo CD가 적용합니다. 이 저장소의 `master`에 변경이 들어가면 `Publish images` 워크플로가 이미지를 Harbor에 올리고 jcode-infra에 digest 변경 PR을 엽니다. 그 PR을 병합하고 Argo CD에서 jcode 앱을 동기화하면 배포됩니다. 설정을 바꿀 때는 이미지를 다시 빌드하지 않고 `JCODE_*` 값만 바꿉니다.
 
 ## 확인
 

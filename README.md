@@ -182,7 +182,6 @@ frontend/
 │   ├── styles/              # 글로벌 스타일
 │   └── assets/              # 이미지, 아이콘 등
 ├── nginx/                   # Nginx 설정 파일
-├── k8s/                     # Kubernetes 매니페스트
 ├── .github/                 # GitHub 템플릿 및 워크플로우
 └── docs/                    # 프로젝트 문서
 ```
